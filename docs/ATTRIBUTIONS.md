@@ -16,7 +16,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **License**: [GNU Lesser General Public License v3.0](https://www.npmjs.com/package/heic-to)
   - Built on top of [libheif](https://github.com/strukturag/libheif) ([LGPL](https://github.com/strukturag/libheif?tab=License-1-ov-file)), [libde265](https://github.com/strukturag/libde265) ([GPLv3](https://github.com/strukturag/libde265?tab=License-1-ov-file#readme))
 - **Source**: https://github.com/hoppergee/heic-to
-- **Version**: [Custom build, using libheif v1.23.4](https://github.com/hoppergee/heic-to/pull/33).
+- **Version**: v1.6.7 (libheif v1.23.7)
 - **Usage**: Converting from HEIC file type.
 
 ### libheif-js
@@ -25,7 +25,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **License**: [GNU Lesser General Public License v3.0](https://github.com/catdad-experiments/libheif-js/blob/master/LICENSE)
   - Built on top of [libheif](https://github.com/strukturag/libheif) ([LGPL](https://github.com/strukturag/libheif?tab=License-1-ov-file))
 - **Source**: https://github.com/catdad-experiments/libheif-js
-- **Version**: v1.23.2
+- **Version**: v1.23.5
 - **Usage**: Decoding HEIC file types.
 
 ### icojs
@@ -33,7 +33,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **Author:** egy186
 - **License**: [MIT License](https://github.com/egy186/icojs/blob/main/LICENSE)
 - **Source**: https://github.com/egy186/icojs
-- **Version**: v0.23.0
+- **Version**: v1.0.1
 - **Usage**: Parsing ICO file type.
 
 ### UTIF.js
@@ -41,7 +41,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **Author:** Photopea
 - **License**: [MIT License](https://github.com/photopea/UTIF.js/blob/master/LICENSE)
 - **Source**: https://github.com/photopea/UTIF.js
-- **Version**: commit [`5883510`](https://github.com/photopea/UTIF.js/commit/588351078202eebccdb3ba996f5b98c640e4265a)
+- **Version**: commit [`182b0fd`](https://github.com/photopea/UTIF.js/commit/182b0fd2d438d471d05fb41917b345930c687601)
 - **Usage**: Decoding TIFF-related file types.
 
 ### JSZip

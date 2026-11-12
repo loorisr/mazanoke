@@ -164,12 +164,24 @@ UTIF.decodeImage = function(buff, img, ifds)
 		var tx = Math.floor((img.width  + tw - 1) / tw);
 		var ty = Math.floor((img.height + th - 1) / th);
 		var tbuff = new Uint8Array(Math.ceil(tw*th*bipp/8)|0);
-		console.log("====", tx,ty);
+		console.log("====", tx,ty, spp);
 		for(var y=0; y<ty; y++)
 			for(var x=0; x<tx; x++)
 			{
-				var i = y*tx+x;  tbuff.fill(0);
-				UTIF.decode._decompress(img,ifds, data, soff[i], bcnt[i], cmpr, tbuff, 0, fo,tw,th);
+				tbuff.fill(0);
+				if(pco==2) {
+					for(var j=0; j<spp; j++) {
+						var i = (tx*ty)*j +y*tx+x;
+						UTIF.decode._decompress(img,ifds, data, soff[i], bcnt[i], cmpr, tbuff, j*tw*th, fo,tw,th);
+					}
+					var ob = tbuff;  tbuff=tbuff.slice(0);
+					for(var j=0; j<spp; j++)
+						for(var k=0; k<tw*th; k++) tbuff[k*spp+j] = ob[j*tw*th+k];
+				}
+				else {
+					var i = y*tx+x;  
+					UTIF.decode._decompress(img,ifds, data, soff[i], bcnt[i], cmpr, tbuff, 0, fo,tw,th);
+				}
 				// Might be required for 7 too. Need to check
 				if (cmpr==6) bytes = tbuff;
 				else UTIF._copyTile(tbuff, Math.ceil(tw*bipp/8)|0, th, bytes, Math.ceil(img.width*bipp/8)|0, img.height, Math.ceil(x*tw*bipp/8)|0, y*th);
@@ -179,7 +191,7 @@ UTIF.decodeImage = function(buff, img, ifds)
 	else	// stripped
 	{
 		if(soff==null) return;
-		var rps = img["t278"] ? img["t278"][0] : img.height;   rps = Math.min(rps, img.height);
+		var rps = img["t278"] ? img["t278"][0] : img.height;   rps = Math.min(rps, img.height);  // rows per strip
 		//console.log("====", img.width, rps);
 		for(var i=0; i<soff.length; i++)
 		{
@@ -188,11 +200,12 @@ UTIF.decodeImage = function(buff, img, ifds)
 				UTIF.decode._decompress(img,ifds, data, soff[i], bcnt[i], cmpr, bytes, toff, fo,img.width,rps);
 			}
 			else {
-				var ta = new Uint8Array(img.width*rps);
+				var ta = new Uint8Array(img.width*rps*(bps>>>3));
 				UTIF.decode._decompress(img,ifds, data, soff[i], bcnt[i], cmpr, ta,0, fo,img.width,rps);
 				var scnt = Math.ceil(soff.length/3);  // strip count
 				var toff = (i%scnt)*img.width*rps*3, j=Math.floor(i/scnt);
-				for(var k=0; k<ta.length; k++) bytes[toff+k*3+j] = ta[k];
+				if(bps==16) for(var k=0; k<ta.length; k++) {  bytes[(toff+k*3+j)*2] = ta[k*2];  bytes[(toff+k*3+j)*2+1] = ta[k*2+1];  }
+				else        for(var k=0; k<ta.length; k++) bytes[toff+k*3+j] = ta[k];
 			}
 			bilen += bipl * rps;
 		}
@@ -525,6 +538,37 @@ UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo
                         }
                     }
                 } 
+				else if(RW2_Format == 2) {
+					var PIXELS_PER_GROUP = 10;
+					var BYTES_PER_GROUP  = 16; // 10 × 12 bits = 120 bits = 15 bytes, +1 skip
+
+					var dataPos = off; // current byte position in `data`
+					var bitBuf  = 0; // accumulated bits (LSB-aligned, up to 12)
+					var bitsFed = 0; // how many valid bits are currently in bitBuf
+
+					for (var row = 0; row < rawHeight; row++) {
+						bitBuf  = 0;
+						bitsFed = 0;
+
+						for (var col = 0; col < rawWidth; col++) {
+							while (bitsFed < 12) {
+								bitBuf |= data[dataPos++] << bitsFed;
+								bitsFed += 8;
+							}
+
+							result[toff+row * rawWidth + col] = bitBuf & 0xFFF;
+							bitBuf  >>>= 12;
+							bitsFed  -= 12;
+
+							if ((col % PIXELS_PER_GROUP) === (PIXELS_PER_GROUP - 1)) {
+								// bitsFed should be 0 here; reset defensively and skip.
+								bitBuf  = 0;
+								bitsFed = 0;
+								dataPos++; // skip the padding byte
+							}
+						}
+					}
+				}
                 else throw RW2_Format;
             }
 
@@ -1459,8 +1503,9 @@ UTIF.toRGBA8 = function(out, scl)
 		
 		for(var y=0; y<h; y++) {
 			var off = y*bpl, io = y*w;
-			if(bps== 1) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=((data[off+(i>>3)])>>(7-  (i&7)))&1;   img[qi]=img[qi+1]=img[qi+2]=(px)*255;  img[qi+3]=255;    }
-			if(bps== 2) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=((data[off+(i>>2)])>>(6-2*(i&3)))&3;   img[qi]=img[qi+1]=img[qi+2]=(px)* 85;  img[qi+3]=255;    }
+			if(bps== 1) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=((data[off+(i>>3)])>>(7-  (i&7)))& 1;   img[qi]=img[qi+1]=img[qi+2]=(px)*255;  img[qi+3]=255;    }
+			if(bps== 2) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=((data[off+(i>>2)])>>(6-2*(i&3)))& 3;   img[qi]=img[qi+1]=img[qi+2]=(px)* 85;  img[qi+3]=255;    }
+			if(bps== 4) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=((data[off+(i>>1)])>>(4-4*(i&1)))&15;   img[qi]=img[qi+1]=img[qi+2]=(px)* 17;  img[qi+3]=255;    }
 			if(bps== 8) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, px=data[off+i*smpls];  img[qi]=img[qi+1]=img[qi+2]=    px;  img[qi+3]=255;    }  // "smpls" needed for newJPEG compression (RGB output) - "jpg7/download.tif"
 			if(bps==16) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, o=off+2*i*smpls, px=(data[o+1]<<8)|data[o];  img[qi]=img[qi+1]=img[qi+2]= Math.min(255,~~(px*scl));  img[qi+3]=(smpls==2 ? data[o+2] : 255);    } // ladoga.tif
 			if(bps==32) for(var i=0; i<w; i++) {  var qi=(io+i)<<2, o=(off>>>2)+i, px=f32[o];  img[qi]=img[qi+1]=img[qi+2]= ~~(0.5+255*px);  img[qi+3]=255;    }
