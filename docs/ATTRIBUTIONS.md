@@ -33,7 +33,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **Author:** egy186
 - **License**: [MIT License](https://github.com/egy186/icojs/blob/main/LICENSE)
 - **Source**: https://github.com/egy186/icojs
-- **Version**: v1.0.1
+- **Version**: v1.0.2
 - **Usage**: Parsing ICO file type.
 
 ### UTIF.js
@@ -41,7 +41,7 @@ MAZANOKE would not be possible without the projects listed here.
 - **Author:** Photopea
 - **License**: [MIT License](https://github.com/photopea/UTIF.js/blob/master/LICENSE)
 - **Source**: https://github.com/photopea/UTIF.js
-- **Version**: commit [`182b0fd`](https://github.com/photopea/UTIF.js/commit/182b0fd2d438d471d05fb41917b345930c687601)
+- **Version**: commit [`d5f4afe`](https://github.com/photopea/UTIF.js/commit/d5f4afefa9bde9f5ac1ee9782983088f6ffbf5e9)
 - **Usage**: Decoding TIFF-related file types.
 
 ### JSZip
